@@ -49,6 +49,6 @@ int hash_file(char *fname, char *output)
     {
         sprintf(output + i * 2, "%02x", hash[i]);
     }
-    output[40] = '\0';
+
     return 0;
 }

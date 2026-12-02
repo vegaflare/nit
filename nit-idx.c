@@ -229,6 +229,7 @@ int traverse_index(const char **argv, int argc)
         if(hash_file(e.filename, sha1sum)){
         return -1;
         }
+        sha1sum[40] = '\0';
         printf("%d\t%.2s\t%d\t%d\t%s\t%s", e.type, e.mode, e.mtime, e.len, e.filename,sha1sum);
   
     }    
