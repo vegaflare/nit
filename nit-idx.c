@@ -86,7 +86,7 @@ int update_idx_header(uint8_t flag, int update, FILE *idx)
     {
         return 5;
     }
-    printf("Header:\n\t%s(size: %d)\tv%d\t%d\n", h.signature, strlen(h.signature), h.version, h.n_entries);
+    printf("Header:\n\t%s(size: %ld)\tv%d\t%d\n", h.signature, strlen(h.signature), h.version, h.n_entries);
     if (flag == 1)
     {
         h.n_entries++;
@@ -165,7 +165,7 @@ bool initialize_index()
     }
 }
 
-int read_idx_entry(struct nit_idx_entry *e, int index, FILE *f)
+int read_idx_entry(struct nit_idx_entry *e, FILE *f)
 {
     //FILE *f = fopen(".nit/index", "rb");
     if (f == NULL)
@@ -218,7 +218,7 @@ int read_idx_entry(struct nit_idx_entry *e, int index, FILE *f)
 
 //  Check if a file is already added into the index
 
-int traverse_index(const char **argv, int argc)
+int traverse_index()
 {
     struct nit_idx_header h;
     FILE *idx = fopen(".nit/index", "r+b");
@@ -228,15 +228,14 @@ int traverse_index(const char **argv, int argc)
     read_idx_header(&h, idx);
     printf("%.4s\tv%d\t%d\n", h.signature, h.version, h.n_entries);
     struct nit_idx_entry e;
-    char *sha1sum = malloc(41); // size of sha1 sum + null byte
-   for(int i = 0; i < h.n_entries; ++i){
-        read_idx_entry(&e, 0, idx);
+    for(uint32_t i = 0; i < h.n_entries; ++i){
+        read_idx_entry(&e, idx);
         printf("%d\t%.2s\t%d\t%d\t%s\t%s\n", e.type, e.mode, e.mtime, e.len, e.filename, e.hash);
   
     }    
     fclose(idx);
     free_idx_entry(&e);
-
+    return 0;
 }
 
 // Recursive fn for searching a file name
@@ -248,21 +247,16 @@ bool  index_lookup(FILE *idx, struct nit_idx_entry *e, const char *fname, uint32
             return false;
         }
     }
-   for(int i = 0; i < count; ++i){
-        if(read_idx_entry(e, 0, idx) == 0){
+   for(uint32_t i = 0; i < count; ++i){
+        if(read_idx_entry(e, idx) != 0){
+            return false;
+        }
+
         if(strcmp(e->filename, fname)==0){
             return true;
         }
-        else if(feof(idx)){
-            return false;
-        }
-        
-        return index_lookup(idx, e,fname, count--);
-    }
+    }  
     return false;
-    }    
-
-
 }
     
 

@@ -37,6 +37,6 @@ int cmd_init()
         printf("nit repo initialized.\n");
     }
 
-    // If exists, exit saying already a nit repo
-    // Else create .nit, and inside HEAD, refs/, info/ etc
+    return 0;
+
 }

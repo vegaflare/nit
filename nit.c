@@ -61,8 +61,9 @@ int hash_object_cmd(char **argv, int argc)
         return -1;
     }
     if (strcmp(argv[0], "--stdin")){
-        
+
     }
+    return 0;
 }
 
 /*  Update index is used to add files to a staging area
@@ -107,13 +108,14 @@ int cmd_update_index(const char **argv, int argc)
 
     if (write_idx_entry(index, &ie) == 0)
     {
-        printf("Index updated:\n\t%s    %d    %d    %s    %s\n", argv[1], st.st_mtime, strlen(argv[2]),argv[2], ie.hash);
+        printf("Index updated:\n\t%s    %ld    %ld    %s    %s\n", argv[1], st.st_mtime, strlen(argv[2]),argv[2], ie.hash);
         fclose(index);
         free_idx_entry(&ie);
         return 0;
     }
     fclose(index);
     free(ie.filename);
+    return 1;
 }
 
 int cmd_index_search(const char **argv, int argc){
@@ -134,7 +136,7 @@ int cmd_index_search(const char **argv, int argc){
         printf("Entry found:\n\t%d\t%.2s\t%d\t%d\t%s\n", e.type, e.mode, e.mtime, e.len, e.filename);
         return 0;
     }
-    else{
-         printf("File entry not found.\n");
-    }
+
+    printf("File entry not found.\n");
+    return 1;
 }

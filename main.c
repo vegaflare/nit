@@ -34,7 +34,7 @@ int main(int argc, const char **argv)
             return cmd_update_index(argv, argc);
         }
         else if (strcmp(argv[0], "traverse") == 0){
-            return traverse_index(argv, argc);
+            return traverse_index();
         }
         else if (strcmp(argv[0], "search-index") == 0){
             return cmd_index_search(argv, argc);
