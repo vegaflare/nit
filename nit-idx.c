@@ -26,6 +26,10 @@ static void put_be32(unsigned char *p, uint32_t v)
     memcpy(p, &v, 4);
 }
 
+void free_idx_entry(struct nit_idx_entry *ie){
+    free(ie->filename);
+    free(ie->hash);
+}
 
 int read_idx_header(struct nit_idx_header *header, FILE *idx)
 {
@@ -112,7 +116,8 @@ int write_idx_entry(FILE *f, struct nit_idx_entry *e)
         fwrite(e->mode, 1, 2, f) != 2||
         fwrite(&mtime, sizeof mtime, 1, f) != 1 ||
         fwrite(&len, sizeof len, 1, f) != 1 ||
-        fwrite(e->filename, 1, e->len, f) != e->len)
+        fwrite(e->filename, 1, e->len, f) != e->len ||
+        fwrite(e->hash, 1, 40, f) != 40)
     {
         perror("Error writing file");
         return -1;
@@ -191,16 +196,19 @@ int read_idx_entry(struct nit_idx_entry *e, int index, FILE *f)
     e->mtime = get_be32(buf +6);
     e->len = get_be32(buf +10);
     e->filename = malloc(e->len+1);
-    if(!e->filename){
+    e->hash = malloc(41);
+    if(!e->filename || !e->hash){
         perror("Invalid index entry");
         return 3;
     }
-     if(fread(e->filename, 1, e->len, f) != e->len){
+     if(fread(e->filename, 1, e->len, f) != e->len || 
+        fread(e->hash, 1, 40, f) != 40){
         perror("Error reading entry");
         return 2;
     }
     // Add null
     e->filename[e->len] = '\0';
+    e->hash[40] = '\0';
     
     if(feof(f)){
         return 1;
@@ -223,19 +231,11 @@ int traverse_index(const char **argv, int argc)
     char *sha1sum = malloc(41); // size of sha1 sum + null byte
    for(int i = 0; i < h.n_entries; ++i){
         read_idx_entry(&e, 0, idx);
-        // hash calculation is done here to verify the working of the function
-        // this will be removed from here and ported to index update and index
-        // will have a hash of the file in it
-        if(hash_file(e.filename, sha1sum)){
-        return -1;
-        }
-        sha1sum[40] = '\0';
-        printf("%d\t%.2s\t%d\t%d\t%s\t%s", e.type, e.mode, e.mtime, e.len, e.filename,sha1sum);
+        printf("%d\t%.2s\t%d\t%d\t%s\t%s\n", e.type, e.mode, e.mtime, e.len, e.filename, e.hash);
   
     }    
     fclose(idx);
-    free(sha1sum);
-    free(e.filename);
+    free_idx_entry(&e);
 
 }
 

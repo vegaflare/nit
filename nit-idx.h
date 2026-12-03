@@ -26,6 +26,7 @@ struct nit_idx_entry
     uint32_t mtime;
     uint32_t len;
     char *filename;
+    char *hash;
 };
 
 struct nit_idx_header
@@ -35,6 +36,8 @@ struct nit_idx_header
     uint32_t n_entries;
     
 };
+
+void free_idx_entry(struct nit_idx_entry *ie);
 
 int read_idx_header(struct nit_idx_header *header, FILE *idx);
 int write_idx_header(struct nit_idx_header *h, FILE *idx);
@@ -46,5 +49,6 @@ int read_idx_entry(struct nit_idx_entry *e, int index, FILE *f);
 
 int traverse_index(const char **argv, int argc);
 bool  index_lookup(FILE *idx, struct nit_idx_entry *e, const char *fname, uint32_t count);
+
 
 #endif

@@ -1,6 +1,7 @@
 #include "configs.h"
 #include <string.h>
 #include "nit-idx.h"
+#include "common-funcs.h"
 
 #define HEADS_PATH ".nit/refs/heads"
 #define HEADS_PATH_LEN 15
@@ -92,6 +93,10 @@ int cmd_update_index(const char **argv, int argc)
     ie.len = strlen(argv[2]);
     ie.filename = malloc(ie.len);
     memcpy(ie.filename, argv[2], ie.len);
+    ie.hash = malloc(41);
+    if(hash_file(ie.filename, ie.hash)){
+        return -1;
+    }
     FILE *index = fopen(".nit/index", "r+b");
     if (!index)
     {
@@ -102,9 +107,9 @@ int cmd_update_index(const char **argv, int argc)
 
     if (write_idx_entry(index, &ie) == 0)
     {
-        printf("Index updated:\n\t%s    %d    %d    %s\n", argv[1], st.st_mtime, strlen(argv[2]),argv[2]);
+        printf("Index updated:\n\t%s    %d    %d    %s    %s\n", argv[1], st.st_mtime, strlen(argv[2]),argv[2], ie.hash);
         fclose(index);
-        free(ie.filename);
+        free_idx_entry(&ie);
         return 0;
     }
     fclose(index);
