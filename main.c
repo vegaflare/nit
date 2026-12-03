@@ -27,7 +27,7 @@ int main(int argc, const char **argv)
         }
         else if (strcmp(argv[0], "status") == 0)
         {
-            return cmd_status(argv, argc);
+            return cmd_status();
         }
         else if (strcmp(argv[0], "update-index") == 0)
         {

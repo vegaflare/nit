@@ -6,7 +6,7 @@
 #define HEADS_PATH ".nit/refs/heads"
 #define HEADS_PATH_LEN 15
 
-int cmd_status(const char **argv, int argc)
+int cmd_status()
 {
     // Check and display the stauts of current repo.
     // TODO: add a func to get the current branch name
@@ -60,8 +60,8 @@ int hash_object_cmd(char **argv, int argc)
         printf(nit_help);
         return -1;
     }
-    for (int i = 1; i < argc; ++i)
-    {
+    if (strcmp(argv[0], "--stdin")){
+        
     }
 }
 
