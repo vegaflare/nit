@@ -1,5 +1,6 @@
 #include "configs.h"
 #include <openssl/evp.h>
+#include<string.h>
 
 const char head_prefix[] = "refs: refs/heads/";
 const char default_branch[] = "master";
@@ -16,6 +17,10 @@ int make_dir(const char *path)
 
 int hash_file(char *fname, char *output)
 {
+    struct stat st;
+    if(stat(fname, &st) != 0){
+        perror("hash_file");
+    }
     FILE *f = fopen(fname, "rb");
     if (!f)
     {
@@ -29,6 +34,14 @@ int hash_file(char *fname, char *output)
 
     unsigned char buf[4096];
     size_t n;
+    // Hash the filename along with the file contents
+    n = strlen(fname);
+    memcpy(buf, fname, n);
+
+    n+= snprintf((char *)buf+n, sizeof(buf), "%li", st.st_mtime);
+
+    //n = strlen((char *)buf);
+    EVP_DigestUpdate(ctx, buf, n);
     while ((n = fread(buf, 1, sizeof buf, f)) > 0)
     {
         EVP_DigestUpdate(ctx, buf, n);
