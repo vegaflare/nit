@@ -110,7 +110,7 @@ int write_idx_entry(FILE *f, struct nit_idx_entry *e)
     uint32_t mtime = htonl(e->mtime);
     uint32_t len = htonl(e->len);
   //  printf("1: %d, 2: %d, %s", len, e->len, e->filename);
-    memcpy(e->mode, "NW", 2);  // NW for new entry
+  //  memcpy(e->mode, "NW", 2);  // NW for new entry
     if (fseek(f,0, SEEK_END) != 0|| 
         fwrite(&type, sizeof type, 1, f) != 1 ||
         fwrite(e->mode, 1, 2, f) != 2||

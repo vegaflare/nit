@@ -22,7 +22,7 @@
 struct nit_idx_entry
 {
     uint32_t type;
-    char mode[2];
+    char mode[2]; // Modes: NW (New), MD (Modified), UD (Up to date/Committed)
     uint32_t mtime;
     uint32_t len;
     char *filename;
