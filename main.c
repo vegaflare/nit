@@ -39,5 +39,8 @@ int main(int argc, const char **argv)
         else if (strcmp(argv[0], "search-index") == 0){
             return cmd_index_search(argv, argc);
         }
+        else if (strcmp(argv[0], "add") == 0){
+            return cmd_nit_add(argv, argc);
+        }
     }
 }

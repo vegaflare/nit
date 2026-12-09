@@ -2,6 +2,7 @@
 #include <string.h>
 #include "nit-idx.h"
 #include "common-funcs.h"
+#include "nit-options/nit-add.h"
 
 #define HEADS_PATH ".nit/refs/heads"
 #define HEADS_PATH_LEN 15
@@ -156,4 +157,15 @@ int cmd_index_search(const char **argv, int argc){
 
     printf("File entry not found.\n");
     return 1;
+}
+
+int cmd_nit_add(const char **values, int count){
+
+    if(count !=1 ){
+        printf("cmd_nit_add: invalid function call.\n");
+        return -1;
+    }
+
+    return nit_add(values[0]);
+
 }

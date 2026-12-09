@@ -1,0 +1,1 @@
+int nit_add(const char *name);
