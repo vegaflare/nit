@@ -19,7 +19,7 @@ int hash_file(char *fname, char *output)
 {
     struct stat st;
     if(stat(fname, &st) != 0){
-        perror("hash_file");
+        printf("Failed to read file stat for '%s'\n", fname);
     }
     FILE *f = fopen(fname, "rb");
     if (!f)

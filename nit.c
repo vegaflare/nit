@@ -92,9 +92,10 @@ int cmd_update_index(const char **argv, int argc)
     ie.type = atoi(argv[1]);
     ie.mtime = st.st_mtime;
     ie.len = strlen(argv[2]);
-    ie.filename = malloc(ie.len);
+    ie.filename = malloc(ie.len + 1);
     memcpy(ie.mode, "NW", 2);
     memcpy(ie.filename, argv[2], ie.len);
+    ie.filename[ie.len] = '\0';
     ie.hash = malloc(41);
     if(hash_file(ie.filename, ie.hash)){
         return -1;
@@ -127,7 +128,6 @@ int cmd_update_index(const char **argv, int argc)
         printf("Index updated:\n\t%s    %ld    %ld    %s    %s\n", argv[1], st.st_mtime, strlen(argv[2]),argv[2], ie.hash);
         fclose(index);
         free_idx_entry(&ie);
-        free_idx_entry(&ie_lookup);
         return 0;
     }
     fclose(index);
