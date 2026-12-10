@@ -49,6 +49,6 @@ int read_idx_entry(struct nit_idx_entry *e, FILE *f);
 
 int traverse_index();
 bool  index_lookup(FILE *idx, struct nit_idx_entry *e, const char *fname, uint32_t count);
-
+int update_index(const char *fname, u_int32_t type );
 
 #endif

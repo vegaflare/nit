@@ -6,7 +6,7 @@ LDFLAGS = -lcrypto
 
 TARGET = out/nit
 
-SOURCES = main.c nit.c nit-idx.c init.c common-funcs.c
+SOURCES = main.c nit.c nit-idx.c init.c common-funcs.c nit-options/nit-add.c
 
 all: $(TARGET)
 

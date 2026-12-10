@@ -261,3 +261,58 @@ bool  index_lookup(FILE *idx, struct nit_idx_entry *e, const char *fname, uint32
     
 
 
+int update_index(const char *fname, u_int32_t type )
+{
+
+    struct stat st = {0};
+    if (stat(fname, &st) != 0)
+    {
+        printf("file '%s' doesn't exist.\n", fname);
+        return 2;
+    }
+    struct nit_idx_entry ie, ie_lookup;
+    ie.type = type;
+    ie.mtime = st.st_mtime;
+    ie.len = strlen(fname);
+    ie.filename = malloc(ie.len + 1);
+    memcpy(ie.mode, "NW", 2);
+    memcpy(ie.filename, fname, ie.len);
+    ie.filename[ie.len] = '\0';
+    ie.hash = malloc(41);
+    if(hash_file(ie.filename, ie.hash)){
+        return -1;
+    }
+    FILE *index = fopen(".nit/index", "r+b");
+    if (!index)
+    {
+        perror(".nit/index");
+        return 1;
+    }
+    struct nit_idx_header h;
+    int r;
+    if((r = read_idx_header(&h, index)) != 0){
+        return r;
+    }
+    if(index_lookup(index, &ie_lookup, fname, h.n_entries)){
+        if(!memcmp(ie.hash, ie_lookup.hash, 40)){
+            printf("File is up to date\n");
+            free_idx_entry(&ie);
+            free_idx_entry(&ie_lookup);
+            return 1;
+        }
+        // New mode as updated (modes has to be reset as commit time)
+         memcpy(ie.mode, "MD", 2);  // MD for modified
+    }
+    // fprintf(index, "%s\t%d\t%s\n", argv[1], st.st_mtime, argv[2]);
+
+    if (write_idx_entry(index, &ie) == 0)
+    {
+        printf("Index updated:\n\t%d    %ld    %ld    %s    %s\n", type, st.st_mtime, strlen(fname),fname, ie.hash);
+        fclose(index);
+        free_idx_entry(&ie);
+        return 0;
+    }
+    fclose(index);
+    free(ie.filename);
+    return 1;
+}
