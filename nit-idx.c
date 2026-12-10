@@ -111,7 +111,8 @@ int write_idx_entry(FILE *f, struct nit_idx_entry *e)
     uint32_t len = htonl(e->len);
   //  printf("1: %d, 2: %d, %s", len, e->len, e->filename);
   //  memcpy(e->mode, "NW", 2);  // NW for new entry
-    if (fseek(f,0, SEEK_END) != 0|| 
+    if (
+        fseek(f,0, SEEK_END) != 0|| 
         fwrite(&type, sizeof type, 1, f) != 1 ||
         fwrite(e->mode, 1, 2, f) != 2||
         fwrite(&mtime, sizeof mtime, 1, f) != 1 ||
@@ -127,6 +128,38 @@ int write_idx_entry(FILE *f, struct nit_idx_entry *e)
     {
         return 2;
     }
+    return 0;
+}
+
+int update_idx_entry(FILE *f, struct nit_idx_entry *e)
+{
+    printf("Update flow\n");
+    if (e->len > UINT32_MAX)
+        return -1;
+    uint32_t type = htonl(e->type);
+    uint32_t mtime = htonl(e->mtime);
+    uint32_t len = htonl(e->len);
+  //  printf("1: %d, 2: %d, %s", len, e->len, e->filename);
+  //  memcpy(e->mode, "NW", 2);  // NW for new entry
+    printf("Current pos: %ld\n", ftell(f));
+    if (
+        //fseek(f,0, SEEK_END) != 0|| 
+        fwrite(&type, sizeof type, 1, f) != 1 ||
+        fwrite(e->mode, 1, 2, f) != 2||
+        fwrite(&mtime, sizeof mtime, 1, f) != 1 ||
+        fwrite(&len, sizeof len, 1, f) != 1 ||
+        fwrite(e->filename, 1, e->len, f) != e->len ||
+        fwrite(e->hash, 1, 40, f) != 40)
+    {
+        perror("Error writing file");
+        return -1;
+    }
+    fflush(f);
+  /*  if (update_idx_header(IDX_UPDT, 0, f) != 0)
+    {
+        return 2;
+    }
+    */
     return 0;
 }
 
@@ -248,12 +281,16 @@ bool  index_lookup(FILE *idx, struct nit_idx_entry *e, const char *fname, uint32
         }
     }
    for(uint32_t i = 0; i < count; ++i){
+        long pos = ftell(idx);
         if(read_idx_entry(e, idx) != 0){
             return false;
         }
 
         if(strcmp(e->filename, fname)==0){
+            printf("Setting to pos %ld\n", pos);
+            if(fseek(idx, pos, SEEK_SET) == 0){
             return true;
+            }
         }
     }  
     return false;
@@ -270,7 +307,8 @@ int update_index(const char *fname, u_int32_t type )
         printf("file '%s' doesn't exist.\n", fname);
         return 2;
     }
-    struct nit_idx_entry ie, ie_lookup;
+    struct nit_idx_entry ie = {0};
+    struct nit_idx_entry ie_lookup = {0};
     ie.type = type;
     ie.mtime = st.st_mtime;
     ie.len = strlen(fname);
@@ -280,24 +318,29 @@ int update_index(const char *fname, u_int32_t type )
     ie.filename[ie.len] = '\0';
     ie.hash = malloc(41);
     if(hash_file(ie.filename, ie.hash)){
+        free_idx_entry(&ie);
         return -1;
     }
     FILE *index = fopen(".nit/index", "r+b");
     if (!index)
     {
         perror(".nit/index");
+        free_idx_entry(&ie);
         return 1;
     }
     struct nit_idx_header h;
     int r;
     if((r = read_idx_header(&h, index)) != 0){
+        fclose(index);
         return r;
     }
     if(index_lookup(index, &ie_lookup, fname, h.n_entries)){
+        printf("After lookup: %ld", ftell(index));
         if(!memcmp(ie.hash, ie_lookup.hash, 40)){
             printf("File is up to date\n");
             free_idx_entry(&ie);
             free_idx_entry(&ie_lookup);
+            fclose(index);
             return 1;
         }
         // New mode as updated (modes has to be reset as commit time)
@@ -305,7 +348,8 @@ int update_index(const char *fname, u_int32_t type )
     }
     // fprintf(index, "%s\t%d\t%s\n", argv[1], st.st_mtime, argv[2]);
 
-    if (write_idx_entry(index, &ie) == 0)
+    // Check if it's updating an existing entry or creating a new index entry
+    if ((memcmp(ie.mode, "MD", 2) == 0? update_idx_entry(index, &ie): write_idx_entry(index, &ie)) == 0)
     {
         printf("Index updated:\n\t%d    %ld    %ld    %s    %s\n", type, st.st_mtime, strlen(fname),fname, ie.hash);
         fclose(index);
