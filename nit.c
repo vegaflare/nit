@@ -112,11 +112,11 @@ int cmd_index_search(const char **argv, int argc){
 
 int cmd_nit_add(const char **values, int count){
 
-    if(count !=1 ){
-        printf("cmd_nit_add: invalid function call.\n");
+    if(count !=2 ){
+        printf("cmd_nit_add: invalid function call. Parameters passed: %d\n", count);
         return -1;
     }
 
-    return nit_add(values[0]);
+    return nit_add(values[1]);
 
 }

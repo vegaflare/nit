@@ -322,8 +322,13 @@ int update_index(const char *fname, u_int32_t type )
         return -1;
     }
     FILE *index = fopen(".nit/index", "r+b");
-    if (!index)
+    if (errno == ENOENT)
     {
+        if(!initialize_index()){
+            perror("Index does not exit and I've failed to create new index file '.nit/index'");
+        }
+
+    }else if (!index){
         perror(".nit/index");
         free_idx_entry(&ie);
         return 1;
